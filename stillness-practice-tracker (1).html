@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stillness — daily practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --ground:#E8E2D5;
+    --paper:#F7F3EA;
+    --paper-2:#F1ECE0;
+    --ink:#2B2723;
+    --ink-soft:#6E665A;
+    --ink-faint:#A39A8A;
+    --saffron:#C2772E;
+    --saffron-deep:#A35F1F;
+    --sage:#6F8A6A;
+    --indigo:#4A5878;
+    --line:#D8D0BF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ground);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 18px 56px;
+  }
+  .wrap{max-width:780px;margin:0 auto;}
+
+  .eyebrow{
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:600;margin:0 0 4px;
+  }
+
+  /* ---- Header / ensō ---- */
+  .head{
+    display:flex;align-items:center;gap:26px;
+    margin-bottom:26px;flex-wrap:wrap;
+  }
+  .head-text{flex:1;min-width:200px;}
+  .title{
+    font-family:'Spectral',Georgia,serif;font-weight:600;
+    font-size:34px;line-height:1.1;margin:0 0 2px;letter-spacing:-.01em;
+  }
+  .date{color:var(--ink-soft);font-size:15px;margin:0;}
+  .head-hint{color:var(--ink-faint);font-size:13px;margin:8px 0 0;max-width:34ch;}
+
+  .enso-wrap{position:relative;width:148px;height:148px;flex-shrink:0;}
+  .enso-wrap svg{width:100%;height:100%;display:block;}
+  .enso-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;pointer-events:none;
+  }
+  .enso-num{font-family:'Spectral',serif;font-size:40px;font-weight:600;line-height:1;color:var(--ink);}
+  .enso-lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:3px;}
+  .enso-track{fill:none;stroke:var(--line);stroke-width:9;stroke-linecap:round;}
+  .enso-fill{fill:none;stroke:var(--saffron);stroke-width:9;stroke-linecap:round;
+    transition:stroke-dasharray .7s cubic-bezier(.2,.7,.2,1);}
+
+  /* ---- Cards ---- */
+  .card{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:18px;padding:22px 22px 24px;margin-bottom:18px;
+  }
+  .card-title{
+    font-family:'Spectral',serif;font-size:20px;font-weight:600;margin:0 0 2px;
+  }
+  .card-sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 18px;}
+
+  .field{margin-bottom:20px;}
+  .field:last-child{margin-bottom:0;}
+  .field-label{
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-faint);font-weight:600;margin:0 0 10px;
+  }
+
+  /* pill buttons */
+  .pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{
+    font-family:inherit;font-size:14px;color:var(--ink-soft);
+    background:var(--paper-2);border:1px solid var(--line);
+    border-radius:999px;padding:9px 16px;cursor:pointer;
+    transition:all .15s ease;
+  }
+  .pill:hover{border-color:var(--ink-faint);}
+  .pill[aria-pressed="true"]{
+    background:var(--saffron);border-color:var(--saffron);color:#fff;font-weight:500;
+  }
+  .pill:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+
+  /* precepts */
+  .precepts{display:grid;grid-template-columns:1fr;gap:8px;}
+  @media(min-width:560px){.precepts{grid-template-columns:1fr 1fr;}}
+  .precept{
+    display:flex;align-items:center;gap:12px;text-align:left;
+    font-family:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--line);
+    border-radius:12px;padding:11px 14px;cursor:pointer;width:100%;
+    transition:all .15s ease;
+  }
+  .precept:hover{border-color:var(--ink-faint);}
+  .precept .mark{
+    width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    border:1.5px solid var(--ink-faint);display:flex;align-items:center;justify-content:center;
+    transition:all .15s ease;
+  }
+  .precept .mark svg{width:13px;height:13px;opacity:0;transition:opacity .15s;}
+  .precept[aria-pressed="true"]{background:#EAF0E6;border-color:var(--sage);}
+  .precept[aria-pressed="true"] .mark{background:var(--sage);border-color:var(--sage);}
+  .precept[aria-pressed="true"] .mark svg{opacity:1;}
+  .precept .p-name{line-height:1.25;}
+  .precept .p-name small{display:block;color:var(--ink-soft);font-size:12px;}
+  .precept:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+
+  /* mood */
+  .mood-row{display:flex;gap:8px;}
+  .mood{
+    flex:1;font-family:inherit;cursor:pointer;text-align:center;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+    padding:12px 4px 10px;transition:all .15s ease;
+  }
+  .mood:hover{border-color:var(--ink-faint);}
+  .mood .m-dot{width:14px;height:14px;border-radius:50%;margin:0 auto 7px;background:var(--ink-faint);transition:transform .15s;}
+  .mood .m-lbl{font-size:12px;color:var(--ink-soft);}
+  .mood[aria-pressed="true"]{border-color:var(--indigo);background:#EBEEF4;}
+  .mood[aria-pressed="true"] .m-dot{transform:scale(1.25);}
+  .mood[aria-pressed="true"] .m-lbl{color:var(--indigo);font-weight:600;}
+  .mood:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+
+  /* note */
+  .note-input{
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;resize:none;line-height:1.5;
+  }
+  .note-input::placeholder{color:var(--ink-faint);}
+  .note-input:focus{outline:none;border-color:var(--indigo);}
+
+  .save-row{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap;}
+  .save{
+    font-family:inherit;font-size:15px;font-weight:600;color:#fff;
+    background:var(--ink);border:none;border-radius:999px;
+    padding:13px 30px;cursor:pointer;transition:transform .1s,background .15s;
+  }
+  .save:hover{background:#403a33;}
+  .save:active{transform:scale(.97);}
+  .save:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+  .saved-msg{font-size:13.5px;color:var(--sage);font-weight:500;opacity:0;transition:opacity .3s;}
+  .saved-msg.show{opacity:1;}
+
+  /* ---- Stats strip ---- */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px;}
+  @media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr);}}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;}
+  .stat .s-num{font-family:'Spectral',serif;font-size:28px;font-weight:600;line-height:1;}
+  .stat .s-num small{font-size:14px;font-weight:500;color:var(--ink-soft);font-family:'Inter',sans-serif;}
+  .stat .s-lbl{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+
+  /* ---- Charts ---- */
+  .charts{display:grid;grid-template-columns:1fr;gap:18px;}
+  @media(min-width:680px){.charts{grid-template-columns:1fr 1fr;}}
+  .chart-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;}
+  .chart-card .card-title{font-size:17px;margin-bottom:14px;}
+  .chart-box{position:relative;height:190px;}
+  .empty-note{color:var(--ink-faint);font-size:13.5px;text-align:center;padding:60px 10px;}
+
+  .footer{
+    text-align:center;color:var(--ink-soft);font-size:14px;
+    font-family:'Spectral',serif;font-style:italic;margin-top:30px;
+  }
+  /* ---- Sit timer ---- */
+  .anchors{display:grid;grid-template-columns:1fr;gap:8px;}
+  @media(min-width:560px){.anchors{grid-template-columns:1fr 1fr;}}
+  .anchor{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+    font-family:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:12px;
+    padding:11px 14px;cursor:pointer;transition:all .15s ease;width:100%;
+  }
+  .anchor small{color:var(--ink-soft);font-size:12px;}
+  .anchor:hover{border-color:var(--ink-faint);}
+  .anchor[aria-pressed="true"]{background:#F6ECDF;border-color:var(--saffron);}
+  .anchor:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+
+  .ghost-btn{
+    font-family:inherit;font-size:14px;color:var(--ink-soft);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:999px;
+    padding:11px 22px;cursor:pointer;transition:all .15s ease;
+  }
+  .ghost-btn:hover{border-color:var(--ink-faint);}
+  .ghost-btn:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+
+  .breath-wrap{position:relative;width:200px;height:200px;margin:6px auto 20px;display:flex;align-items:center;justify-content:center;}
+  .breath-ring{
+    width:172px;height:172px;border-radius:50%;
+    background:rgba(194,119,46,.10);border:2px solid rgba(194,119,46,.45);
+    transform:scale(.62);
+  }
+  .breath-ring.breathing{animation:breathe 10s ease-in-out infinite;}
+  @keyframes breathe{0%{transform:scale(.62)}40%{transform:scale(1)}100%{transform:scale(.62)}}
+  .breath-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .phrase{font-family:'Spectral',serif;font-size:21px;color:var(--ink);max-width:150px;line-height:1.3;}
+  .count{text-align:center;font-family:'Spectral',serif;font-size:42px;font-weight:600;letter-spacing:.02em;color:var(--ink);margin-bottom:18px;}
+  .sit-controls{display:flex;gap:10px;justify-content:center;}
+
+  .bell-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .bell-slider{flex:1;min-width:150px;accent-color:var(--saffron);height:4px;cursor:pointer;}
+  .bell-slider:focus-visible{outline:2px solid var(--indigo);outline-offset:4px;}
+  .bell-val{font-size:13px;color:var(--ink-soft);min-width:40px;font-variant-numeric:tabular-nums;}
+  .bell-hint{font-size:12.5px;color:var(--ink-faint);margin:9px 0 0;}
+
+  .today-flash{animation:flash 1.5s ease;}
+  @keyframes flash{
+    0%{box-shadow:0 0 0 0 rgba(194,119,46,0)}
+    25%{box-shadow:0 0 0 3px rgba(194,119,46,.55)}
+    100%{box-shadow:0 0 0 0 rgba(194,119,46,0)}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="head-text">
+      <p class="eyebrow">Daily practice</p>
+      <h1 class="title">Stillness</h1>
+      <p class="date" id="today-date"></p>
+      <p class="head-hint">Log today below. Missing a day isn't failure — returning is the practice.</p>
+    </div>
+    <div class="enso-wrap" role="img" aria-label="Ensō showing current streak and today's progress">
+      <svg viewBox="0 0 160 160">
+        <circle class="enso-track" cx="80" cy="80" r="64"
+          transform="rotate(112 80 80)"></circle>
+        <circle class="enso-fill" id="enso-fill" cx="80" cy="80" r="64"
+          transform="rotate(112 80 80)"></circle>
+      </svg>
+      <div class="enso-center">
+        <span class="enso-num" id="streak-num">0</span>
+        <span class="enso-lbl" id="streak-lbl">day streak</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="card" id="sit-card">
+    <div id="sit-setup">
+      <h2 class="card-title">Sit</h2>
+      <p class="card-sub">Choose a length and an anchor. The timer holds the time so you don't have to.</p>
+
+      <div class="field">
+        <p class="field-label">Length</p>
+        <div class="pills" id="dur-pills"></div>
+      </div>
+
+      <div class="field">
+        <p class="field-label">Anchor — what to rest the mind on</p>
+        <div class="anchors" id="anchor-list"></div>
+      </div>
+
+      <div class="field">
+        <p class="field-label">Bell volume</p>
+        <div class="bell-row">
+          <input type="range" id="bell-vol" class="bell-slider" min="0" max="100" value="30" aria-label="Bell volume">
+          <span class="bell-val" id="bell-val">30%</span>
+          <button class="ghost-btn" id="bell-preview" type="button">Preview</button>
+        </div>
+        <p class="bell-hint" id="bell-hint">Soft. Slide to 0 for silence.</p>
+      </div>
+
+      <div class="save-row">
+        <button class="save" id="start-sit">Begin sit</button>
+      </div>
+    </div>
+
+    <div id="sit-active" hidden>
+      <div class="breath-wrap">
+        <div class="breath-ring" id="breath-ring"></div>
+        <div class="breath-center"><div class="phrase" id="sit-phrase">Settle in</div></div>
+      </div>
+      <div class="count" id="sit-count" role="timer" aria-live="off">05:00</div>
+      <div class="sit-controls">
+        <button class="ghost-btn" id="pause-sit">Pause</button>
+        <button class="ghost-btn" id="end-sit">End &amp; log</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="today-card">
+    <h2 class="card-title">Today</h2>
+    <p class="card-sub">A few taps. That's the whole ritual.</p>
+
+    <div class="field">
+      <p class="field-label">Sit · minutes</p>
+      <div class="pills" id="min-pills"></div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">The five precepts kept</p>
+      <div class="precepts" id="precepts"></div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">How the mind feels</p>
+      <div class="mood-row" id="mood-row"></div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">A line, if you wish</p>
+      <textarea class="note-input" id="note" rows="2" placeholder="One honest sentence about today…"></textarea>
+    </div>
+
+    <div class="save-row">
+      <button class="save" id="save-btn">Save today</button>
+      <span class="saved-msg" id="saved-msg">Held. The line moves.</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="s-num" id="st-streak">0</div><div class="s-lbl">Current streak</div></div>
+    <div class="stat"><div class="s-num" id="st-sits">0</div><div class="s-lbl">Sits this week</div></div>
+    <div class="stat"><div class="s-num" id="st-mins">0<small> min</small></div><div class="s-lbl">Minutes this week</div></div>
+    <div class="stat"><div class="s-num" id="st-precept">—</div><div class="s-lbl">Precept rhythm</div></div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h3 class="card-title">Time on the cushion</h3>
+      <div class="chart-box"><canvas id="min-chart" role="img" aria-label="Bar chart of meditation minutes over the last 14 days"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 class="card-title">How the mind has felt</h3>
+      <div class="chart-box"><canvas id="mood-chart" role="img" aria-label="Line chart of daily mood over the last 14 days"></canvas></div>
+    </div>
+  </div>
+
+  <section class="card" id="journey-card">
+    <h2 class="card-title">Your journey so far</h2>
+    <p class="card-sub">Everything you've logged, all time.</p>
+    <div class="stats" style="margin-bottom:0">
+      <div class="stat"><div class="s-num" id="jr-since">—</div><div class="s-lbl">Practicing since</div></div>
+      <div class="stat"><div class="s-num" id="jr-days">0</div><div class="s-lbl">Days practiced</div></div>
+      <div class="stat"><div class="s-num" id="jr-mins">0<small> min</small></div><div class="s-lbl">Total minutes</div></div>
+      <div class="stat"><div class="s-num" id="jr-best">0</div><div class="s-lbl">Longest streak</div></div>
+    </div>
+  </section>
+
+  <p class="footer">"You are the sky. Everything else is just the weather."</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- storage ----------
+  // In Claude: uses the artifact store. On GitHub Pages / any normal browser:
+  // falls back to the browser's own localStorage so your history persists.
+  var KEY = "stillness-log";
+  var mem = {};
+  var hasArtifactStore = (typeof window !== "undefined" && window.storage && typeof window.storage.get === "function");
+  var hasLocal = !hasArtifactStore && (function(){
+    try{ var t="__sl_test__"; window.localStorage.setItem(t,"1"); window.localStorage.removeItem(t); return true; }
+    catch(e){ return false; }
+  })();
+
+  async function loadLog(){
+    if(hasArtifactStore){
+      try{ var r=await window.storage.get(KEY); return (r&&r.value)?JSON.parse(r.value):{}; }
+      catch(e){ return {}; }
+    }
+    if(hasLocal){
+      try{ var v=window.localStorage.getItem(KEY); return v?JSON.parse(v):{}; }
+      catch(e){ return {}; }
+    }
+    return Object.assign({}, mem);
+  }
+  async function saveLog(log){
+    if(hasArtifactStore){
+      try{ await window.storage.set(KEY, JSON.stringify(log)); return true; }
+      catch(e){ return false; }
+    }
+    if(hasLocal){
+      try{ window.localStorage.setItem(KEY, JSON.stringify(log)); return true; }
+      catch(e){ return false; }
+    }
+    mem = Object.assign({}, log); return true;
+  }
+
+  // ---------- date helpers ----------
+  function ymd(d){
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function addDays(d,n){ var c=new Date(d); c.setDate(c.getDate()+n); return c; }
+  var today = new Date();
+  var todayKey = ymd(today);
+
+  document.getElementById("today-date").textContent =
+    today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+  // ---------- config ----------
+  var MIN_OPTS = [0,5,10,15,20,30];
+  var PRECEPTS = [
+    {name:"Do no harm", sub:"toward any living thing"},
+    {name:"Take only what's given", sub:"no taking what isn't yours"},
+    {name:"Mindful in desire", sub:"no harm through wanting"},
+    {name:"Truthful speech", sub:"true, kind, useful words"},
+    {name:"Clear mind", sub:"nothing that clouds it"}
+  ];
+  var MOODS = [
+    {v:1,lbl:"Heavy",c:"#7B6A86"},
+    {v:2,lbl:"Low",c:"#6E7B9B"},
+    {v:3,lbl:"Steady",c:"#6E867E"},
+    {v:4,lbl:"Light",c:"#8C9A5E"},
+    {v:5,lbl:"Bright",c:"#C2772E"}
+  ];
+
+  // ---------- today's working entry ----------
+  var entry = { minutes:0, precepts:[false,false,false,false,false], mood:0, note:"" };
+  var log = {};
+
+  // ---------- build controls ----------
+  var minWrap = document.getElementById("min-pills");
+  MIN_OPTS.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="pill"; b.type="button"; b.setAttribute("aria-pressed","false");
+    b.textContent = m===0 ? "Rest day" : m;
+    b.addEventListener("click",function(){ entry.minutes=m; paintMins(); });
+    minWrap.appendChild(b);
+  });
+  function paintMins(){
+    [].forEach.call(minWrap.children,function(b,i){
+      b.setAttribute("aria-pressed", MIN_OPTS[i]===entry.minutes ? "true":"false");
+    });
+    paintEnso();
+  }
+
+  var pWrap = document.getElementById("precepts");
+  var checkSVG='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  PRECEPTS.forEach(function(p,i){
+    var b=document.createElement("button");
+    b.className="precept"; b.type="button"; b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="mark">'+checkSVG+'</span><span class="p-name">'+p.name+'<small>'+p.sub+'</small></span>';
+    b.addEventListener("click",function(){ entry.precepts[i]=!entry.precepts[i]; paintPrecepts(); });
+    pWrap.appendChild(b);
+  });
+  function paintPrecepts(){
+    [].forEach.call(pWrap.children,function(b,i){
+      b.setAttribute("aria-pressed", entry.precepts[i] ? "true":"false");
+    });
+    paintEnso();
+  }
+
+  var mWrap = document.getElementById("mood-row");
+  MOODS.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="mood"; b.type="button"; b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","Mood: "+m.lbl);
+    b.innerHTML='<div class="m-dot" style="background:'+m.c+'"></div><div class="m-lbl">'+m.lbl+'</div>';
+    b.addEventListener("click",function(){ entry.mood=m.v; paintMood(); });
+    mWrap.appendChild(b);
+  });
+  function paintMood(){
+    [].forEach.call(mWrap.children,function(b,i){
+      b.setAttribute("aria-pressed", MOODS[i].v===entry.mood ? "true":"false");
+    });
+    paintEnso();
+  }
+
+  var noteEl=document.getElementById("note");
+  noteEl.addEventListener("input",function(){ entry.note=noteEl.value; });
+
+  // ---------- ensō (today's completion) ----------
+  var C = 2*Math.PI*64;          // full circumference
+  var ARC = C*(310/360);         // open ensō: ~310° track, gap at the brush-lift
+  document.querySelector(".enso-track").setAttribute("stroke-dasharray", ARC+" "+C);
+  function todayCompletion(){
+    var sit = entry.minutes>0 ? 1:0;
+    var kept = entry.precepts.filter(Boolean).length/5;
+    var mood = entry.mood>0 ? 1:0;
+    return sit*0.5 + kept*0.3 + mood*0.2;
+  }
+  function paintEnso(){
+    var f = Math.max(0, Math.min(1, todayCompletion()));
+    document.getElementById("enso-fill").setAttribute("stroke-dasharray",(ARC*f)+" "+C);
+  }
+
+  // ---------- streak + stats ----------
+  function isPracticed(e){ return e && e.minutes>0; }
+  function computeStreak(){
+    var n=0, cur=new Date(today);
+    if(!isPracticed(log[ymd(cur)])) cur=addDays(cur,-1); // grace: today not logged yet
+    while(isPracticed(log[ymd(cur)])){ n++; cur=addDays(cur,-1); }
+    return n;
+  }
+  function renderStats(){
+    var streak=computeStreak();
+    document.getElementById("streak-num").textContent=streak;
+    document.getElementById("streak-lbl").textContent= streak===1?"day streak":"day streak";
+    document.getElementById("st-streak").textContent=streak;
+
+    var sits=0, mins=0, pKept=0, pDays=0;
+    for(var i=0;i<7;i++){
+      var e=log[ymd(addDays(today,-i))];
+      if(e){
+        if(e.minutes>0){ sits++; mins+=e.minutes; }
+        if(e.precepts){ pKept+=e.precepts.filter(Boolean).length; pDays++; }
+      }
+    }
+    document.getElementById("st-sits").textContent=sits;
+    document.getElementById("st-mins").innerHTML=mins+'<small> min</small>';
+    document.getElementById("st-precept").textContent = pDays? Math.round((pKept/(pDays*5))*100)+"%" : "—";
+  }
+
+  // ---------- charts ----------
+  var minChart=null, moodChart=null;
+  function last14(){
+    var days=[];
+    for(var i=13;i>=0;i--){ var d=addDays(today,-i); days.push({key:ymd(d),d:d}); }
+    return days;
+  }
+  function renderCharts(){
+    if(typeof Chart==="undefined") return;
+    var days=last14();
+    var labels=days.map(function(x){ return x.d.toLocaleDateString(undefined,{month:"numeric",day:"numeric"}); });
+    var mins=days.map(function(x){ return log[x.key]? (log[x.key].minutes||0):0; });
+    var moods=days.map(function(x){ return (log[x.key]&&log[x.key].mood)? log[x.key].mood:null; });
+
+    var grid="rgba(43,39,35,.07)", tick="#6E665A";
+    if(minChart) minChart.destroy();
+    minChart=new Chart(document.getElementById("min-chart"),{
+      type:"bar",
+      data:{labels:labels,datasets:[{data:mins,backgroundColor:"#C2772E",borderRadius:5,maxBarThickness:16}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y+" min";}}}},
+        scales:{
+          y:{beginAtZero:true,ticks:{color:tick,font:{size:11}},grid:{color:grid}},
+          x:{ticks:{color:tick,font:{size:10},autoSkip:true,maxRotation:0},grid:{display:false}}
+        }}
+    });
+
+    if(moodChart) moodChart.destroy();
+    moodChart=new Chart(document.getElementById("mood-chart"),{
+      type:"line",
+      data:{labels:labels,datasets:[{data:moods,borderColor:"#4A5878",backgroundColor:"#4A5878",
+        borderWidth:2,tension:.35,spanGaps:true,pointRadius:3,pointHoverRadius:5}]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){
+          var m=MOODS.find(function(x){return x.v===c.parsed.y;}); return m?m.lbl:c.parsed.y; }}}},
+        scales:{
+          y:{min:1,max:5,ticks:{stepSize:1,color:tick,font:{size:11},
+            callback:function(v){var m=MOODS.find(function(x){return x.v===v;});return m?m.lbl:v;}},grid:{color:grid}},
+          x:{ticks:{color:tick,font:{size:10},autoSkip:true,maxRotation:0},grid:{display:false}}
+        }}
+    });
+  }
+
+  // ---------- load today's saved entry into controls ----------
+  function hydrateToday(){
+    var e=log[todayKey];
+    if(e){
+      entry={ minutes:e.minutes||0, precepts:(e.precepts||[false,false,false,false,false]).slice(),
+              mood:e.mood||0, note:e.note||"" };
+      noteEl.value=entry.note;
+    }
+    paintMins(); paintPrecepts(); paintMood(); paintEnso();
+  }
+
+  // ---------- save ----------
+  var savedMsg=document.getElementById("saved-msg"), msgTimer=null;
+  document.getElementById("save-btn").addEventListener("click",async function(){
+    log[todayKey]={ minutes:entry.minutes, precepts:entry.precepts.slice(), mood:entry.mood, note:entry.note };
+    var ok=await saveLog(log);
+    savedMsg.textContent = ok ? "Held. The line moves." : "Saved for now (this session only).";
+    savedMsg.classList.add("show");
+    if(msgTimer) clearTimeout(msgTimer);
+    msgTimer=setTimeout(function(){ savedMsg.classList.remove("show"); },2600);
+    renderStats(); renderCharts(); renderJourney();
+  });
+
+  // ---------- guided sit timer ----------
+  var DURATIONS=[5,10,15,20];
+  var ANCHORS=[
+    {id:"breath",name:"Just the breath",sub:"no words — follow the in and out"},
+    {id:"buddho",name:"\u201CBuddho\u201D",sub:"\u201Cbud-\u201D in, \u201C-dho\u201D out"},
+    {id:"mantra",name:"\u201COm mani padme hum\u201D",sub:"the compassion mantra"},
+    {id:"metta",name:"Loving-kindness",sub:"may I be well\u2026"}
+  ];
+  var METTA=["May I be well","May I be happy","May I be at peace","May I be free from suffering"];
+  var sit={dur:10,anchor:"breath",vol:30,running:false,paused:false,
+           endAt:0,remaining:600000,tick:null,phaseTimer:null,mettaTimer:null,mettaIdx:0,cycleStart:0};
+
+  var durWrap=document.getElementById("dur-pills");
+  DURATIONS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="pill";b.type="button";b.setAttribute("aria-pressed",d===sit.dur?"true":"false");
+    b.textContent=d+" min";
+    b.addEventListener("click",function(){ sit.dur=d; paintDur(); });
+    durWrap.appendChild(b);
+  });
+  function paintDur(){[].forEach.call(durWrap.children,function(b,i){b.setAttribute("aria-pressed",DURATIONS[i]===sit.dur?"true":"false");});}
+
+  var aWrap=document.getElementById("anchor-list");
+  ANCHORS.forEach(function(a){
+    var b=document.createElement("button");
+    b.className="anchor";b.type="button";b.setAttribute("aria-pressed",a.id===sit.anchor?"true":"false");
+    b.innerHTML=a.name+"<small>"+a.sub+"</small>";
+    b.addEventListener("click",function(){ sit.anchor=a.id; paintAnchor(); });
+    aWrap.appendChild(b);
+  });
+  function paintAnchor(){[].forEach.call(aWrap.children,function(b,i){b.setAttribute("aria-pressed",ANCHORS[i].id===sit.anchor?"true":"false");});}
+
+  // soft bell via Web Audio (no file needed)
+  var actx=null;
+  function ensureAudio(){
+    if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
+    if(actx&&actx.state==="suspended"){ try{ actx.resume(); }catch(e){} }
+  }
+  function playBell(){
+    if(sit.vol<=0||!actx) return;
+    try{
+      var peak=0.18*(sit.vol/100);          // slider 0-100 -> gentle peak
+      var now=actx.currentTime;
+      var master=actx.createGain();
+      var lp=actx.createBiquadFilter();
+      lp.type="lowpass"; lp.frequency.value=1300; lp.Q.value=0.3;
+      master.connect(lp); lp.connect(actx.destination);
+      // soft swell in (no hard strike), long gentle fade out
+      master.gain.setValueAtTime(0.0001,now);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.0003,peak),now+0.22);
+      master.gain.exponentialRampToValueAtTime(0.0006,now+4.0);
+      [{f:396,g:1},{f:792,g:0.26},{f:1092,g:0.08}].forEach(function(p){
+        var o=actx.createOscillator(),g=actx.createGain();
+        o.type="sine"; o.frequency.value=p.f; g.gain.value=p.g;
+        o.connect(g); g.connect(master);
+        o.start(now); o.stop(now+4.2);
+      });
+    }catch(e){}
+  }
+  var volSlider=document.getElementById("bell-vol"),
+      volVal=document.getElementById("bell-val"),
+      volHint=document.getElementById("bell-hint");
+  function applyVol(){
+    sit.vol=parseInt(volSlider.value,10)||0;
+    volVal.textContent=sit.vol+"%";
+    volHint.textContent = sit.vol===0 ? "Silent \u2014 no bell will ring."
+                        : sit.vol<=40 ? "Soft. Slide up if you can't hear it."
+                        : sit.vol<=75 ? "Medium."
+                        : "Full \u2014 may be a touch bright.";
+  }
+  volSlider.addEventListener("input",applyVol);
+  applyVol();
+  document.getElementById("bell-preview").addEventListener("click",function(){
+    ensureAudio(); playBell();
+  });
+
+  var setupEl=document.getElementById("sit-setup"),
+      activeEl=document.getElementById("sit-active"),
+      ringEl=document.getElementById("breath-ring"),
+      phraseEl=document.getElementById("sit-phrase"),
+      countEl=document.getElementById("sit-count"),
+      sitCard=document.getElementById("sit-card");
+
+  function fmt(ms){var s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+
+  function startPhases(){
+    ringEl.classList.add("breathing");
+    sit.cycleStart=Date.now(); sit.mettaIdx=0;
+    function updatePhrase(){
+      if(!sit.running||sit.paused) return;
+      var t=((Date.now()-sit.cycleStart)%10000)/1000; // 0..10s, inhale 0-4
+      var inhale=t<4;
+      if(sit.anchor==="breath") phraseEl.textContent=inhale?"Breathe in":"Breathe out";
+      else if(sit.anchor==="buddho") phraseEl.textContent=inhale?"Bud\u2014":"\u2014dho";
+      else if(sit.anchor==="mantra") phraseEl.textContent="Om mani padme hum";
+      else if(sit.anchor==="metta") phraseEl.textContent=METTA[sit.mettaIdx%METTA.length];
+    }
+    updatePhrase();
+    sit.phaseTimer=setInterval(updatePhrase,250);
+    sit.mettaTimer=setInterval(function(){ if(!sit.paused) sit.mettaIdx++; },10000);
+  }
+  function stopPhases(){
+    ringEl.classList.remove("breathing");
+    if(sit.phaseTimer) clearInterval(sit.phaseTimer);
+    if(sit.mettaTimer) clearInterval(sit.mettaTimer);
+  }
+
+  function beginSit(){
+    ensureAudio();
+    sit.running=true; sit.paused=false;
+    sit.remaining=sit.dur*60000;
+    sit.endAt=Date.now()+sit.remaining;
+    setupEl.hidden=true; activeEl.hidden=false;
+    countEl.textContent=fmt(sit.remaining);
+    playBell();
+    startPhases();
+    sit.tick=setInterval(tickSit,250);
+    sitCard.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function tickSit(){
+    if(sit.paused) return;
+    sit.remaining=sit.endAt-Date.now();
+    if(sit.remaining<=0){ countEl.textContent="00:00"; finishSit(true); return; }
+    countEl.textContent=fmt(sit.remaining);
+  }
+  function finishSit(completed){
+    var elapsedMin=(sit.dur*60000-Math.max(0,sit.remaining))/60000;
+    if(sit.tick) clearInterval(sit.tick);
+    stopPhases();
+    sit.running=false; sit.paused=false;
+    pauseBtn.textContent="Pause"; ringEl.style.animationPlayState="";
+    if(completed) playBell();
+    activeEl.hidden=true; setupEl.hidden=false;
+    var planned=completed?sit.dur:elapsedMin;
+    var opts=MIN_OPTS.filter(function(x){return x>0;});
+    var nearest=opts.reduce(function(a,b){return Math.abs(b-planned)<Math.abs(a-planned)?b:a;},opts[0]);
+    if(planned<1.5) nearest=0;
+    entry.minutes=nearest;
+    paintMins();
+    var tc=document.getElementById("today-card");
+    tc.scrollIntoView({behavior:"smooth",block:"start"});
+    tc.classList.remove("today-flash"); void tc.offsetWidth; tc.classList.add("today-flash");
+  }
+
+  document.getElementById("start-sit").addEventListener("click",beginSit);
+  var pauseBtn=document.getElementById("pause-sit");
+  pauseBtn.addEventListener("click",function(){
+    if(!sit.running) return;
+    sit.paused=!sit.paused;
+    if(sit.paused){ pauseBtn.textContent="Resume"; ringEl.style.animationPlayState="paused"; }
+    else { sit.endAt=Date.now()+sit.remaining; pauseBtn.textContent="Pause"; ringEl.style.animationPlayState="running"; }
+  });
+  document.getElementById("end-sit").addEventListener("click",function(){ finishSit(false); });
+
+  // ---------- all-time journey ----------
+  function renderJourney(){
+    var keys=Object.keys(log).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k);}).sort();
+    var practiced=keys.filter(function(k){return log[k]&&log[k].minutes>0;});
+    var totalMin=keys.reduce(function(s,k){return s+((log[k]&&log[k].minutes)||0);},0);
+    var best=0,run=0,prev=null;
+    practiced.forEach(function(k){
+      var d=new Date(k+"T00:00:00");
+      if(prev){ run=(Math.round((d-prev)/86400000)===1)?run+1:1; } else { run=1; }
+      if(run>best) best=run;
+      prev=d;
+    });
+    document.getElementById("jr-days").textContent=practiced.length;
+    document.getElementById("jr-mins").innerHTML=totalMin+'<small> min</small>';
+    document.getElementById("jr-best").textContent=best;
+    var first=practiced.length?practiced[0]:(keys.length?keys[0]:null);
+    document.getElementById("jr-since").textContent=first
+      ? new Date(first+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})
+      : "\u2014";
+  }
+
+  // ---------- init ----------
+  (async function(){
+    log=await loadLog();
+    hydrateToday();
+    renderStats();
+    renderCharts();
+    renderJourney();
+  })();
+
+})();
+</script>
+</body>
+</html>
